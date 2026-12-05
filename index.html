@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BJPlay – Bom Jardim Produções</title>
+<style>
+html{overflow-y:auto;scroll-behavior:smooth}
+body{background-color:#000;background-image:url('https://github.com/user-attachments/assets/eaa095b1-f15a-4dbb-8841-91726c118f56');background-size:cover;background-position:center;background-repeat:repeat-y;background-attachment:fixed;margin:0;padding:0 15px 40px;box-sizing:border-box;min-height:100vh;font-family:Arial,Helvetica,sans-serif}
+
+/* ---------- CABEÇALHO ---------- */
+#barra{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:18px;margin:0 -15px;padding:12px 24px;background:rgba(0,0,0,.92);border-bottom:1px solid #2a2a2a}
+#marca{display:block;flex:none;line-height:0}
+#marca img{height:56px;width:auto;max-width:60vw;display:block}
+#menu{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
+#menu::-webkit-scrollbar{display:none}
+#menu a{color:#c9c9c9;font-size:14px;padding:8px 12px;border:2px solid transparent;border-radius:4px;text-decoration:none;white-space:nowrap}
+#menu a:hover,#menu a:focus{color:#fff;background:#222;outline:none}
+#menu a:focus{border-color:#ffd400}
+
+/* ---------- DESTAQUE ---------- */
+#hero{position:relative;min-height:56vh;display:flex;align-items:center;margin:0 -15px;padding:64px 7% 48px;overflow:hidden;background:#000;color:#fff;box-sizing:border-box}
+#hero>img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+#hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.8) 0%,rgba(0,0,0,.4) 45%,rgba(0,0,0,0) 100%)}
+#hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;z-index:1;background:linear-gradient(transparent,#000)}
+#hero .txt{position:relative;z-index:2;max-width:640px}
+#selo{display:inline-block;color:#ffd400;border:1px solid #ffd400;font-size:11px;letter-spacing:2px;padding:4px 10px;margin-bottom:16px}
+#hero h1{font-size:clamp(30px,5vw,52px);line-height:1.08;margin:0 0 12px}
+#hero .meta{font-size:14px;color:#c9c9c9;margin:0 0 14px}
+#hero .sin{font-size:clamp(15px,1.8vw,19px);line-height:1.5;color:#e2e2e2;margin:0 0 24px;max-height:7.5em;overflow:hidden}
+#hero .btn{display:inline-block;font:bold 16px Arial,sans-serif;padding:14px 26px;border-radius:5px;border:3px solid transparent;color:#fff;background:#e50914;text-decoration:none}
+#hero .btn:hover,#hero .btn:focus{border-color:#fff;outline:none}
+
+/* ---------- GALERIA: CINCO POR LINHA ---------- */
+.galeria{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:1200px;margin:auto;gap:14px}
+.titulo-secao{max-width:1200px;margin:65px auto 25px;color:#fff;text-align:left;scroll-margin-top:90px}
+.titulo-secao h2{font-size:25px;margin:0 0 10px;color:#fff}
+.titulo-secao p{font-size:15px;margin:0;color:#ccc}
+.filme{position:relative;width:100%;aspect-ratio:3/4;transition:transform .3s,opacity .3s;cursor:pointer;min-width:0;min-height:0}
+.filme img{width:100%;height:100%;object-fit:cover;border:solid yellow 1px;box-sizing:border-box;display:block}
+.filme .informacoes{position:absolute;bottom:0;left:0;width:100%;padding:30px 9px 9px;box-sizing:border-box;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.97));opacity:0;transition:.4s}
+.filme h3{margin:0 0 6px;font-size:15px}
+.filme p{font-size:11px;line-height:1.3;margin:0 0 9px}
+.filme a{display:inline-block;background:#e50914;color:#fff;padding:7px 8px;text-decoration:none;font-size:10px;font-weight:bold;border-radius:3px}
+.galeria:hover .filme:not(:hover){opacity:.45}
+.filme:hover{transform:scale(1.06);z-index:10}
+.filme:hover .informacoes,.filme:focus-within .informacoes{opacity:1}
+
+@media(max-width:900px){.galeria{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+@media(max-width:700px){#hero{padding:48px 20px 34px}#barra{padding:10px 12px;gap:10px}}
+@media(max-width:550px){body{padding:0 10px 30px}#barra,#hero{margin:0 -10px}.galeria{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.filme h3{font-size:14px}.filme p{font-size:10px}#marca img{max-height:38px}}
+
+/* TELAS TOUCH: o 1º toque mostra as informações, o botão abre o filme */
+@media(hover:none){
+  .galeria:hover .filme:not(:hover){opacity:1}
+  .filme:hover{transform:none}
+  .filme .informacoes{opacity:0;pointer-events:none}
+  .filme.ativo{transform:scale(1.03);z-index:10}
+  .filme.ativo .informacoes{opacity:1;pointer-events:auto}
+}
+</style>
+</head>
+<body>
+
+<header id="barra">
+    <a id="marca" href="#topo" aria-label="BJPlay – Bom Jardim Produções"><img src="https://github.com/user-attachments/assets/231f1fc9-e43f-4cc0-bd06-400da2beac1e" alt="BJPlay – Bom Jardim Produções" referrerpolicy="no-referrer"></a>
+    <nav id="menu">
+        <a href="#filmes">Filmes</a>
+        <a href="#novela">Web novela</a>
+        <a href="#historias">Histórias Assombrosas</a>
+        <a href="#cinergia">Cinergia</a>
+        <a href="#alunos">Alunos</a>
+    </nav>
+</header>
+
+<section id="hero">
+    <img src="https://github.com/user-attachments/assets/625075bd-7e24-4f1f-a822-6724ba4375f7" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+    <div class="txt" id="topo">
+        <span id="selo">EM DESTAQUE</span>
+        <h1>Os Maluvidos</h1>
+        <p class="meta">Ficção | Comédia infantil | 73min | Português / ano 2023. Classificação Livre</p>
+        <p class="sin">O bairro do Bom Jardim é pequeno demais para as travessuras de Malu e seus amigos. E quando Malu vê sua amiga Anastácia sendo levada pelo vizinho Edgar, suspeito de ser o Bicho-papão, Chupa-cabra ou o Papa-figo, ela reúne a turma e juntos bolam um plano para resgatá-la.</p>
+        <a class="btn" href="https://www.bomjardimproducoes.com/os-maluvidos" target="_blank">▶&nbsp; Assistir</a>
+    </div>
+</section>
+
+<div class="titulo-secao" id="filmes">
+    <h2>NOSSOS FILMES</h2>
+    <p>Conheça nossas produções.</p>
+</div>
+<div class="galeria">
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/cfa72598-d5dd-4fdd-9afe-1fcbececc405" alt="100 Metros" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>100 Metros</h3>
+            <p>Ficção | Brasil | 20min | Português / 2026.</p>
+            <a href="https://www.bomjardimproducoes.com/100-metros" target="_blank">CONHEÇA O FILME</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/d543f7c1-53b1-4632-a61d-ea58b2df3b17" alt="A Garotinha" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A Garotinha</h3>
+            <p>Ficção | Brasil | 32min | Português / Drama, Suspense / 2018. Classificação: 14 anos</p>
+            <a href="https://www.bomjardimproducoes.com/garotinha" target="_blank">CONHEÇA O FILME</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/c7912445-7606-4c15-be03-fcb64a4dcac1" alt="Dendi – O mal está online" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>Dendi – O mal está online</h3>
+            <p>Ficção | Brasil | 21min | Português / Terror / 2021. Classificação: 16 anos</p>
+            <a href="https://www.bomjardimproducoes.com/dendi" target="_blank">CONHEÇA O FILME</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/62da20cd-9148-48ee-82c2-16fa53f11183" alt="Os Maluvidos" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>Os Maluvidos</h3>
+            <p>Ficção | Comédia infantil | 73min | Português / ano 2023. Classificação Livre</p>
+            <a href="https://www.bomjardimproducoes.com/os-maluvidos" target="_blank">CONHEÇA O FILME</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/9f3c8005-99cd-408c-97d2-1e6a5f71a1ff" alt="É o tipo da coisa" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>É o tipo da coisa</h3>
+            <p>Ficção | Comédia romântica | 28min | Português / ano 2020. Classificação Livre</p>
+            <a href="https://www.bomjardimproducoes.com/%C3%A9-o-tipo-da-coisa" target="_blank">CONHEÇA O FILME</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/047d18cf-4cd7-4cf5-bc43-a73aeaa9de93" alt="WebNovela A lei da Atração" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>WebNovela A lei da Atração</h3>
+            <p>Ficção | Comédia romântica | 10 capítulos | Português | ano 2025. Classificação Livre</p>
+            <a href="https://www.bomjardimproducoes.com/webnovela" target="_blank">CONHEÇA A NOVELA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/4ec1f616-1176-48c0-9f77-d524bc62e037" alt="Botija" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>Botija</h3>
+            <p>Ficção | Comédia, suspense | 64min | Português | ano 2015. Classificação Livre</p>
+            <a href="https://www.bomjardimproducoes.com/botija" target="_blank">CONHEÇA O FILME</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/452839ce-4767-49ca-9b63-03890cbe89c1" alt="Nosso Território Tem História – Rio Siqueira" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>Nosso Território Tem História – Rio Siqueira</h3>
+            <p>Documentário | 15min | Português | ano 2023. Classificação Livre</p>
+            <a href="https://www.bomjardimproducoes.com/rio-siqueira" target="_blank">CONHEÇA O FILME</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/89f7ad4c-f38a-4213-90a5-18e86aae76d4" alt="Nosso Território Tem História – Mulheres de Fibra" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>Nosso Território Tem História – Mulheres de Fibra</h3>
+            <p>Documentário | 20min | Português | ano 2021. Classificação Livre</p>
+            <a href="https://www.bomjardimproducoes.com/mulheres" target="_blank">CONHEÇA O FILME</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/9e176ad1-8896-4570-a9be-53b6456fde51" alt="O inferno é aqui" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>O inferno é aqui</h3>
+            <p>Ficção | Terror | 35min | Português / ano 2008. Classificação: 16 anos</p>
+            <a href="https://www.bomjardimproducoes.com/o-inferno-%C3%A9-aqui" target="_blank">SAIBA MAIS</a>
+        </div>
+    </div>
+</div>
+
+<div class="titulo-secao" id="novela">
+    <h2>WEB NOVELA A LEI DA ATRAÇÃO</h2>
+    <p>Conheça nossas produções audiovisuais para web.</p>
+</div>
+<div class="galeria">
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/6d4016a7-e19e-49c4-bdcf-389f20f386e9" alt="A lei da Atração – Capítulo 1" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A lei da Atração – Capítulo 1</h3>
+            <p>Série| Brasil | 13min | Português / 2025 – Classificação Livre.</p>
+            <a href="https://www.bomjardimproducoes.com/a-lei-da-atra%C3%A7%C3%A3o" target="_blank">ASSISTA A NOVELA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/a8eddc78-be0a-4b73-9835-03d7d6d9957d" alt="A lei da Atração – Capítulo 2" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A lei da Atração – Capítulo 2</h3>
+            <p>Série| Brasil | 18min | Português / 2025 – Classificação livre</p>
+            <a href="https://www.bomjardimproducoes.com/a-lei-da-atra%C3%A7%C3%A3o-capitulo-2" target="_blank">ASSISTA A NOVELA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/33abe2ff-f3db-41d8-8942-e61193126db3" alt="A lei da Atração – Capítulo 3" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A lei da Atração – Capítulo 3</h3>
+            <p>Série| Brasil | 18min | Português / 2025 – Classificação livre</p>
+            <a href="https://www.bomjardimproducoes.com/a-lei-da-atra%C3%A7%C3%A3o-capitulo-3" target="_blank">ASSISTA A NOVELA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/bfbeec1d-16dd-4901-8b67-0f12375f0db2" alt="A lei da Atração – Capítulo 4" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A lei da Atração – Capítulo 4</h3>
+            <p>Série| Brasil | 17min | Português / 2025 – Classificação livre</p>
+            <a href="https://www.bomjardimproducoes.com/a-lei-da-atra%C3%A7%C3%A3o-capitulo-4" target="_blank">ASSISTA A NOVELA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/613a1e20-d1d9-4363-b313-9255e1814c80" alt="A lei da Atração – Capítulo 5" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A lei da Atração – Capítulo 5</h3>
+            <p>Série| Brasil | 16min | Português / 2025 – Classificação livre</p>
+            <a href="https://www.bomjardimproducoes.com/a-lei-da-atra%C3%A7%C3%A3o-capitulo-5" target="_blank">ASSISTA A NOVELA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/fe6a19cd-05b8-4f28-b62e-dc9c335a0795" alt="A lei da Atração – Capítulo 6" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A lei da Atração – Capítulo 6</h3>
+            <p>Série| Brasil | 17min | Português / 2025 – Classificação livre</p>
+            <a href="https://www.bomjardimproducoes.com/a-lei-da-atra%C3%A7%C3%A3o-capitulo-6" target="_blank">ASSISTA A NOVELA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/a1feb7a5-8b5c-42cc-a06a-0d84a346a251" alt="A lei da Atração – Capítulo 7" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A lei da Atração – Capítulo 7</h3>
+            <p>Série| Brasil | 17min | Português / 2025 – Classificação livre</p>
+            <a href="https://www.bomjardimproducoes.com/a-lei-da-atra%C3%A7%C3%A3o-capitulo-7" target="_blank">ASSISTA A NOVELA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/1df7bb10-65ee-431a-9d81-9bfe15007b61" alt="A lei da Atração – Capítulo 8" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A lei da Atração – Capítulo 8</h3>
+            <p>Série| Brasil | 26min | Português / 2025 – Classificação livre</p>
+            <a href="https://www.bomjardimproducoes.com/a-lei-da-atra%C3%A7%C3%A3o-capitulo-8" target="_blank">ASSISTA A NOVELA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/0f45da37-8e8e-4266-adb1-28ecbe40ea8b" alt="A lei da Atração – Capítulo 9" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A lei da Atração – Capítulo 9</h3>
+            <p>Série| Brasil | 21min | Português / 2025 – Classificação livre</p>
+            <a href="https://www.bomjardimproducoes.com/a-lei-da-atra%C3%A7%C3%A3o-capitulo-9" target="_blank">ASSISTA A NOVELA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/069b483f-45ea-4195-8854-bbd5f160450e" alt="A lei da Atração – Capítulo 10" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A lei da Atração – Capítulo 10</h3>
+            <p>Série| Brasil | 40min | Português / 2025 – Classificação livre</p>
+            <a href="https://www.bomjardimproducoes.com/a-lei-da-atra%C3%A7%C3%A3o-capitulo-10" target="_blank">ASSISTA A SÉRIE</a>
+        </div>
+    </div>
+</div>
+
+<div class="titulo-secao" id="historias">
+    <h2>HISTÓRIAS ASSOMBROSAS QUE MINHA MÃE CONTAVA</h2>
+    <p>Conheça nossas produções audiovisuais para web.</p>
+</div>
+<div class="galeria">
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/25aa4240-42b7-4024-bedd-f364d9f81474" alt="A marca do diabo" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A marca do diabo</h3>
+            <p>Websérie | 8 episódios | Português | ano 2025. Classificação: 10 anos</p>
+            <a href="https://www.bomjardimproducoes.com/a-marca-do-diabo" target="_blank">ASSISTA AO EPISÓDIO</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/1c491fa6-6686-4daa-ab67-e2fa30e23513" alt="O Hospital" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>O Hospital</h3>
+            <p>Websérie | 8 episódios | Português | ano 2025. Classificação: 10 anos</p>
+            <a href="https://www.bomjardimproducoes.com/o-hospital" target="_blank">ASSISTA AO EPISÓDIO</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/0bdde245-bc28-4496-a3d3-d761ba251f9a" alt="Zé padeiro" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>Zé padeiro</h3>
+            <p>Websérie | 8 episódios | Português | ano 2025. Classificação: 10 anos</p>
+            <a href="https://www.bomjardimproducoes.com/z%C3%A9-padeiro" target="_blank">ASSISTA AO EPISÓDIO</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/af35887c-b360-4446-87e6-eed5765406c9" alt="As 9 almas" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>As 9 almas</h3>
+            <p>Websérie | 8 episódios | Português | ano 2025. Classificação: 10 anos</p>
+            <a href="https://www.bomjardimproducoes.com/as-nove-almas" target="_blank">ASSISTA AO EPISÓDIO</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/fe8a28fb-0c35-4394-9a07-2469fc99e260" alt="Caçada maldita" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>Caçada maldita</h3>
+            <p>Websérie | 8 episódios | Português | ano 2025. Classificação: 10 anos</p>
+            <a href="https://www.bomjardimproducoes.com/ca%C3%A7ada-maldita" target="_blank">ASSISTA AO EPISÓDIO</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/05a59939-5e2c-4981-9f6e-b806371e667a" alt="A mulher de azul" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A mulher de azul</h3>
+            <p>Websérie | 8 episódios | Português | ano 2025. Classificação: 10 anos</p>
+            <a href="https://www.bomjardimproducoes.com/a-mulher-de-azul" target="_blank">ASSISTA AO EPISÓDIO</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/0563a680-31fe-41e5-9b8d-555cf4ba25d4" alt="No vale da morte" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>No vale da morte</h3>
+            <p>Websérie | 8 episódios | Português | ano 2025. Classificação: 10 anos</p>
+            <a href="https://www.bomjardimproducoes.com/no-vale-da-morte" target="_blank">ASSISTA AO EPISÓDIO</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/7721596e-575b-46fa-bb04-1562316df5ad" alt="Os urubus" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>Os urubus</h3>
+            <p>Websérie | 8 episódios | Português | ano 2025. Classificação: 10 anos</p>
+            <a href="https://www.bomjardimproducoes.com/os-urubus" target="_blank">ASSISTA AO EPISÓDIO</a>
+        </div>
+    </div>
+</div>
+
+<div class="titulo-secao" id="cinergia">
+    <h2>PROGRAMA CINERGIA</h2>
+    <p>Mergulhe no mundo do cinema.</p>
+</div>
+<div class="galeria">
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/58a7d0b6-6cd6-46c0-b946-b224eebb7e3e" alt="A história do som no cinema" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A história do som no cinema</h3>
+            <p>Programa / Episódio 7 - 2022</p>
+            <a href="https://www.bomjardimproducoes.com/o-som-no-cinema" target="_blank">ASSISTA AO PROGRAMA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/c1550bc5-f4da-4a89-a27d-a15721cc21dc" alt="O cinema como Linguagem Narrativa" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>O cinema como Linguagem Narrativa</h3>
+            <p>Programa / Episódio 6 - 2022</p>
+            <a href="https://www.bomjardimproducoes.com/o-cinema-como-linguagem-narrativa" target="_blank">ASSISTA AO PROGRAMA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/3665d376-5ddc-4e72-aa9d-958ee590420b" alt="Filmes inspirados em quadros famosos" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>Filmes inspirados em quadros famosos</h3>
+            <p>Programa / Episódio 5 - 2022</p>
+            <a href="https://www.bomjardimproducoes.com/filmes-inspirados-em-quadros-famosos" target="_blank">ASSISTA AO PROGRAMA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/13cc5935-96d7-4262-9900-f65a690f8cfd" alt="A origem dos filmes de terror" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A origem dos filmes de terror</h3>
+            <p>Programa / Episódio 4 - 2021</p>
+            <a href="https://www.bomjardimproducoes.com/a-origem-dos-filmes-de-terror" target="_blank">ASSISTA AO PROGRAMA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/e56fd773-ee4c-4d60-90d5-abba51397eee" alt="Os primeiros efeitos especiais" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>Os primeiros efeitos especiais</h3>
+            <p>Programa / Episódio 3 - 2021</p>
+            <a href="https://www.bomjardimproducoes.com/os-primeiros-efeitos-especiais" target="_blank">ASSISTA AO PROGRAMA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/de5d18c4-525b-4255-aa5a-e4fe4ce4bdc5" alt="A mulher no cinema" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A mulher no cinema</h3>
+            <p>Programa / Episódio 2 - 2021</p>
+            <a href="https://www.bomjardimproducoes.com/a-mulher-no-cinema" target="_blank">ASSISTA AO PROGRAMA</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/8d21c82c-56b5-4551-943d-6224fabba176" alt="A história do cinema" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>A história do cinema</h3>
+            <p>Programa / Episódio 1 - 2021</p>
+            <a href="https://www.bomjardimproducoes.com/a-hist%C3%B3ria-do-cinema" target="_blank">ASSISTA AO PROGRAMA</a>
+        </div>
+    </div>
+</div>
+
+<div class="titulo-secao" id="alunos">
+    <h2>FILMES PRODUZIDOS POR NOSSOS ALUNOS</h2>
+    <p>Escola de audiovisual Itinerante nas periferias.</p>
+</div>
+<div class="galeria">
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/844a9bb1-ffe4-416b-a7cb-5b5ccbc4af4b" alt="O quarto proibido" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>O quarto proibido</h3>
+            <p>Ficção | Terror | 20min | 2025 | Classificação 14 anos</p>
+            <a href="https://www.bomjardimproducoes.com/o-quarto-proibido" target="_blank">ASSISTA AO FILME</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/137a27ba-3630-4c61-9e5c-621de4b199a5" alt="Nicolau" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>Nicolau</h3>
+            <p>Ficção | Drama | 20min | 2025 | Classificação: Livre</p>
+            <a href="https://www.bomjardimproducoes.com/nicolau" target="_blank">ASSISTA AO FILME</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/cbc1d019-0cd2-4a97-bd67-62bfb390a27d" alt="Perto das 3" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>Perto das 3</h3>
+            <p>Ficção | Terror | 15min | 2024 | Classificação: 14 anos</p>
+            <a href="https://www.bomjardimproducoes.com/perto-das-tr%C3%AAs" target="_blank">ASSISTA AO FILME</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/517cd225-5227-4e59-98d9-173f12cb48ce" alt="Estilhaços" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>Estilhaços</h3>
+            <p>Ficção | Terror | 24min | 2024 | Classificação: 14 anos</p>
+            <a href="https://www.bomjardimproducoes.com/estilha%C3%A7os" target="_blank">ASSISTA AO FILME</a>
+        </div>
+    </div>
+    <div class="filme">
+        <img src="https://github.com/user-attachments/assets/fb1bec27-9f59-40e2-9a1c-6bda0573a8b9" alt="O quarto proibido" loading="lazy" referrerpolicy="no-referrer">
+        <div class="informacoes">
+            <h3>O quarto proibido</h3>
+            <p>Com Audiodescrição</p>
+            <a href="https://www.bomjardimproducoes.com/c%C3%B3pia-de-o-quarto-proibido" target="_blank">ASSISTA AO FILME</a>
+        </div>
+    </div>
+</div>
+
+
+<script>
+// Em telas de toque, o primeiro toque na capa revela as informações.
+document.querySelectorAll('.filme').forEach(function (filme) {
+    filme.addEventListener('click', function (e) {
+        if (e.target.closest('a')) return;
+        document.querySelectorAll('.filme').forEach(function (f) { if (f !== filme) f.classList.remove('ativo'); });
+        filme.classList.toggle('ativo');
+    });
+});
+</script>
+
+</body>
+</html>
